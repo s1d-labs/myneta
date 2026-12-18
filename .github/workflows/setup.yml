@@ -11,6 +11,8 @@ on:
       hold:
         description: "Projects to take out of the pool for now, comma-separated (e.g. myneta-candidates); empty = none"
         default: ""
+  schedule:
+    - cron: "40 3 5 * *"   # the 5th of each month, 09:10 IST: the member lists of both Houses again (no input = every item)
 
 permissions:
   id-token: write
@@ -18,6 +20,7 @@ permissions:
 
 jobs:
   setup:
+    if: github.repository_owner == 's1d-labs'     # the hub trusts only this repository; a fork skips the job
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

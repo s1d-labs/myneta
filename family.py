@@ -6,6 +6,7 @@ MAX_ITEMS (env, set by the setup workflow's input) seeds only the first N items 
 """
 import json
 import os
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -23,6 +24,11 @@ MAX_ITEMS = int(os.environ.get("MAX_ITEMS") or 0) or None
 # listed here is queued again as "<key>/redo<n>", same payload. 2026-10-26: ~1,000 candidate list pages that workers still on
 # pre-reveal() code finished with 0 candidates. Records are upserts by stable id, so a redo only fills in what is missing.
 REDO = json.loads((HERE / "data" / "redo.json").read_text()) if (HERE / "data" / "redo.json").exists() else {}
+
+
+def monthly(items):
+    """The same items once more each month (the hub never re-runs a done item). The records have the member and the term as id: an update, no copy."""
+    return items + [{**i, "key": f"{i['key']}/{date.today():%Y-%m}"} for i in items]
 
 
 def with_redo(project, items):
@@ -70,7 +76,7 @@ PROJECTS += [
         "probe": f"{FAMILY}:sansad.in",          # sansad.in refused the team IP once (captcha): if the probe never passes, ask the owner
         "max_workers": 1,
         "unit_label": "list", "record_label": "member term",
-        "items": with_redo(f"{FAMILY}-sansad", MEMBERS["sansad"]),
+        "items": with_redo(f"{FAMILY}-sansad", monthly(MEMBERS["sansad"])),   # by-elections, new Rajya Sabha members
     },
     {
         "name": f"{FAMILY}-kerala",
